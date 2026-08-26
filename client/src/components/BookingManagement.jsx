@@ -1,6 +1,6 @@
 // Dashboard tab component listing active, completed, and cancelled bookings with keyword search filters.
 import { useState, useEffect, useRef } from 'react';
-import DateTimePicker from './DateTimePicker';
+import DateTimePicker, { parseISO } from './DateTimePicker';
 import FinalSummary from './FinalSummary';
 import api from '../api';
 import {
@@ -12,13 +12,17 @@ import { useNavigate } from "react-router-dom";
 
 
 // --- UPDATED UTILS WITH FIXED DAY CALCULATION ---
-const fmt = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const fmt = (d) => {
+    if (!d) return '—';
+    const parsed = parseISO(d);
+    return parsed ? parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+};
 const fmtAED = (v) => v != null ? `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
 
 const calculateDays = (s, e) => {
     if (!s || !e) return 0;
-    const start = new Date(s);
-    const end = new Date(e);
+    const start = parseISO(s) || new Date(s);
+    const end = parseISO(e) || new Date(e);
     start.setHours(0, 0, 0, 0);
     end.setHours(0, 0, 0, 0);
     const diffTime = end - start;
@@ -537,7 +541,8 @@ const BookingManagement = () => {
     const [expandedId, setExpandedId] = useState(null);
     const [editingBooking, setEditingBooking] = useState(null);
     const [selectedInvoiceTabs, setSelectedInvoiceTabs] = useState({});
-    const [filterStatus, setFilterStatus] = useState('all');
+    const [filterStatus, setFilterStatus] = useState(() => localStorage.getItem('bookings_filterStatus') || 'all');
+    useEffect(() => { localStorage.setItem('bookings_filterStatus', filterStatus); }, [filterStatus]);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [startDate, setStartDate] = useState('');

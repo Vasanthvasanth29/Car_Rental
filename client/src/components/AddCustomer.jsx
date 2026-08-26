@@ -73,7 +73,7 @@ const AddCustomer = ({
 }) => {
   // State Management
   const [customers, setCustomers] = useState([]);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(() => !isBookingMode && !isModalView && localStorage.getItem('customers_showRegisterModal') === 'true');
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [currentId, setCurrentId] = useState(null);
@@ -97,7 +97,17 @@ const AddCustomer = ({
   const rowsPerPage = 8;
 
   // View States - Tab based
-  const [activeTab, setActiveTab] = useState('all'); // 'all' | 'alerts'
+  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('customers_activeTab') || 'all'); // 'all' | 'alerts'
+  useEffect(() => { localStorage.setItem('customers_activeTab', activeTab); }, [activeTab]);
+  useEffect(() => {
+    if (!isBookingMode && !isModalView) {
+      if (showModal && !isEdit) {
+        localStorage.setItem('customers_showRegisterModal', 'true');
+      } else {
+        localStorage.removeItem('customers_showRegisterModal');
+      }
+    }
+  }, [showModal, isEdit, isBookingMode, isModalView]);
   const [showListView, setShowListView] = useState(true);
   const [listFilter, setListFilter] = useState("");
 

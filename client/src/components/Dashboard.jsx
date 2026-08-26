@@ -2,11 +2,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 import {
-    Car, CalendarCheck, DollarSign, Send, MessageSquare, Users, Award, TrendingUp, TrendingDown, Search, Check
+    Car, CalendarCheck, DollarSign, Send, MessageSquare, Users, Award, TrendingUp, TrendingDown, Search, Check, X
 } from 'lucide-react';
 
 const getMediaUrl = (path) => {
     if (!path) return '';
+    if (typeof path === 'string' && (path.includes('127.0.0.1:5000') || path.includes('localhost:5000'))) {
+        path = path.replace(/127\.0\.0\.1:5000|localhost:5000/g, 'localhost:5004');
+    }
     if (path.startsWith('http') || path.startsWith('data:') || path.startsWith('blob:')) return path;
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     return `http://localhost:5004${cleanPath}`;
@@ -407,7 +410,8 @@ const Dashboard = () => {
     const [bookingsChartData, setBookingsChartData] = useState([]);
     const [revenueChartData, setRevenueChartData] = useState([]);
     const [bookingFilter, setBookingFilter] = useState('week');
-    const [revenueFilter, setRevenueFilter] = useState('week');
+    const [revenueFilter, setRevenueFilter] = useState(() => localStorage.getItem('dashboard_revenueFilter') || 'week');
+    useEffect(() => { localStorage.setItem('dashboard_revenueFilter', revenueFilter); }, [revenueFilter]);
     const [categoryUtilization, setCategoryUtilization] = useState([]);
     const [recentActivity, setRecentActivity] = useState([]);
     const [topVehicles, setTopVehicles] = useState([]);
@@ -437,7 +441,8 @@ const Dashboard = () => {
     const [monthLabel, setMonthLabel] = useState('This Month');
     // alerts
     const [alerts, setAlerts] = useState([]);
-    const [alertFilter, setAlertFilter] = useState('all');
+    const [alertFilter, setAlertFilter] = useState(() => localStorage.getItem('dashboard_alertFilter') || 'all');
+    useEffect(() => { localStorage.setItem('dashboard_alertFilter', alertFilter); }, [alertFilter]);
     const [reservedCarsList, setReservedCarsList] = useState([]);
     const [showReservedModal, setShowReservedModal] = useState(false);
 
@@ -674,7 +679,8 @@ const Dashboard = () => {
                         };
                     }
                     customerMap[cusId].totalBookings += 1;
-                    if (b.status?.toLowerCase() === 'booked') customerMap[cusId].booked += 1;
+                    const st = b.status?.toLowerCase();
+                    if (st === 'booked' || st === 'confirmed') customerMap[cusId].booked += 1;
                     if (b.status?.toLowerCase() === 'completed') customerMap[cusId].completed += 1;
                     customerMap[cusId].totalSpent += parseFloat(b.total_price || 0);
                     const bDate = b.start_date || b.created_at;

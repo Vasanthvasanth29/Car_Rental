@@ -16,7 +16,8 @@ const CarManagement = () => {
     const [cars, setCars] = useState([]);
     const [allCars, setAllCars] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
-    const [activeTab, setActiveTab] = useState('available');
+    const [activeTab, setActiveTab] = useState(() => localStorage.getItem('fleet_activeTab') || 'available');
+    useEffect(() => { localStorage.setItem('fleet_activeTab', activeTab); }, [activeTab]);
     const [selectedModel, setSelectedModel] = useState('');
     const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
