@@ -1,0 +1,8 @@
+@font-face {
+  font-family: "Maiandra GD";
+  src: url("../assets/MAIAN.TTF") format("truetype");
+}
+
+input, select, textarea {
+  font-family: "Maiandra GD", sans-serif, Arial, Inter !important;
+}
