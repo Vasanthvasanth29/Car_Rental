@@ -6,6 +6,7 @@ import {
     ArrowLeft, CheckCircle, AlertTriangle, Info, Printer, X
 } from 'lucide-react';
 import api from '../api';
+import { parseISO } from './DateTimePicker';
 
 const FinalSummary = ({ bookingId, onClose }) => {
     // Component state configurations to track loaded models, input amounts, and spinner overlays
@@ -157,11 +158,15 @@ const FinalSummary = ({ bookingId, onClose }) => {
     const remainingAmountDue = Math.max(0, totalAmount - totalPaid);
 
     const fmtAED = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const formatDateStr = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '—';
+    const formatDateStr = (d) => {
+        if (!d) return '—';
+        const parsed = parseISO(d);
+        return parsed ? parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '—';
+    };
 
     // Calculate Days
-    const startDate = new Date(booking.start_date);
-    const endDate = new Date(booking.end_date);
+    const startDate = parseISO(booking.start_date) || new Date(booking.start_date);
+    const endDate = parseISO(booking.end_date) || new Date(booking.end_date);
     const daysCount = Math.max(1, Math.round((endDate - startDate) / 86400000) + 1) || 1;
 
     return (

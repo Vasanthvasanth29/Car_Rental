@@ -10,15 +10,37 @@ const DAYS   = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 const pad  = (n) => String(n).padStart(2, "0");
 const ymd  = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
-/** Parse any ISO string or YYYY-MM-DD into a local Date. Returns null if invalid. */
-const parseISO = (str) => {
+/** Parse any ISO string, YYYY-MM-DD, or DB timestamp into a local Date. Returns null if invalid. */
+export const parseISO = (str) => {
   if (!str) return null;
-  if (typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str.trim())) {
-    const [y, m, d] = str.trim().split('-').map(Number);
-    return new Date(y, m - 1, d);
+  if (typeof str === 'string') {
+    const s = str.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    const match = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (match && !s.endsWith('Z')) {
+      const [, y, m, d, h, min, sec] = match.map(Number);
+      return new Date(y, m - 1, d, h, min, sec || 0);
+    }
   }
   const d = new Date(str);
   return isNaN(d.getTime()) ? null : d;
+};
+
+export const toDubaiLocalDateTime = (dateStr) => {
+  if (!dateStr) return dateStr;
+  if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
+    return dateStr.trim();
+  }
+  const d = parseISO(dateStr);
+  if (!d) return dateStr;
+  return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+export const formatDubaiDateTime = (isoStr, dateOnly = false) => {
+  return displayStr(isoStr, dateOnly);
 };
 
 /** Build display string: DD-MM-YYYY hh:mm AM/PM  or  DD-MM-YYYY */

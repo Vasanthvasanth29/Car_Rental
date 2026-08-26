@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import DateTimePicker from "./DateTimePicker";
+import DateTimePicker, { toDubaiLocalDateTime } from "./DateTimePicker";
 import {
   User, UserPlus, Car, Calendar, CreditCard, Tag, FileText, Camera, Save, X, Info, Gauge,
   Fuel, ArrowLeft, Trash2, Printer, ChevronDown, ChevronUp, Package, DollarSign, Shield,
@@ -300,9 +300,9 @@ const BookingPage = () => {
             car_year: data.year || "",
             starting_kms: data.starting_kms || "",
             fuel_level: data.fuel_level || "",
-            start_date: data.start_date || "",
-            end_date: data.end_date || "",
-            booking_date: data.booking_date || new Date().toISOString(),
+            start_date: data.start_date ? toDubaiLocalDateTime(data.start_date) : "",
+            end_date: data.end_date ? toDubaiLocalDateTime(data.end_date) : "",
+            booking_date: data.booking_date ? toDubaiLocalDateTime(data.booking_date) : new Date().toISOString(),
             ending_kms: data.ending_kms || "",
             return_fuel_level: data.return_fuel_level || "",
             notes: data.notes || "",
@@ -503,7 +503,11 @@ const BookingPage = () => {
         if ((key === 'start_date' || key === 'end_date') && booking[key] === '') {
           return;
         }
-        formData.append(key, booking[key]);
+        if (key === 'start_date' || key === 'end_date' || key === 'booking_date') {
+          formData.append(key, toDubaiLocalDateTime(booking[key]));
+        } else {
+          formData.append(key, booking[key]);
+        }
       }
     });
 
